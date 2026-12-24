@@ -1,4 +1,4 @@
-import { ShareNetworkIcon } from '@phosphor-icons/react';
+import { ExportIcon } from '@phosphor-icons/react';
 
 import { Button } from '@/ui/components/button';
 
@@ -38,7 +38,7 @@ export function ShareButton({ onNotice }: ShareButtonProps) {
       onClick={() => void share()}
       className="w-11 shrink-0 px-0"
     >
-      <ShareNetworkIcon weight="bold" className="size-5.5" />
+      <ExportIcon weight="bold" className="size-5.5" />
     </Button>
   );
 }
