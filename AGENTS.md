@@ -17,8 +17,9 @@ These are settled. Don't change them without asking.
   shows a notice and stops accepting changes without one.
 - A tick made offline wins over a reset that happened before it synced.
 - Hidden tasks stay hidden after a reset.
-- A phone that has opened `/edit` opens there from then on. `/edit` links to
-  `/`, but `/` never links to `/edit` or mentions it.
+- `/` is always the list and `/edit` always the editor, on every phone. The
+  editor finds `/edit` through the home screen icon, and shares `/` with a
+  button. `/` never links to `/edit` or mentions it.
 - Destructive actions happen at once and offer an undo, with no confirmation.
 - The list refreshes when the page opens, is shown again or reconnects. No
   polling: Vercel Blob bills every operation.
@@ -56,11 +57,6 @@ These are settled. Don't change them without asking.
 `GET /checklist` returns everything. `POST /checklist/changes` applies a list of
 **changes** (`Change` in `src/shared/api/checklist.ts`) and returns the result.
 
-`POST /editor` sets a cookie that marks a phone as the editor's. `/edit` calls
-it each time it opens, and the app then opens `/edit` instead of `/` on that
-phone. It is a preference, not a permission. The API sets it, not the response
-to `/edit`, because the service worker answers for that page.
-
 `applyChange` in `src/shared/checklist/` is the only place that knows what a
 change does. The server runs it on the stored checklist. The SPA runs it on the
 last checklist it received, to show pending changes at once.
@@ -81,8 +77,10 @@ last checklist it received, to show pending changes at once.
 - The function is bundled with its dependencies, so Vercel compiles nothing and
   deploys exactly what `pnpm build` wrote.
 - `/` and `/edit` each have a web app manifest in `src/ui/public/`, so a home
-  screen icon opens the page it was added from. The PNG icons are renders of
-  `icons/icon.svg`; the maskable and Apple ones have square corners.
+  screen icon opens the page it was added from. The scope of the second is
+  `/edit`, or an installed editor would catch links to `/` on Android. The PNG
+  icons are renders of `icons/icon.svg`; the maskable and Apple ones have square
+  corners.
 
 ```
 src/

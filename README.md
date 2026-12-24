@@ -8,8 +8,7 @@ A household cleaning checklist for two people:
 - `/` is where the other ticks it off on a phone, one group at a time. It keeps
   working offline and sends the ticks when the connection is back.
 
-After opening `/edit` once, a phone goes straight there from the plain address.
-To undo that, clear the site's data in its browser.
+The share button in `/edit` sends the address of the list.
 
 The site can be added to a phone's home screen. An icon added from `/edit` opens
 the editor; one added from `/` opens the list.

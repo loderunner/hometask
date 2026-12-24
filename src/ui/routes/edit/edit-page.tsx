@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 
 import { type Change, type Checklist, type Group } from '@/shared/api';
-import { rememberEditor } from '@/ui/api';
 import {
   change,
   useChecklist,
@@ -16,14 +14,16 @@ import { LoadStatus } from '@/ui/components/load-status';
 import { GroupDialog } from './group-dialog';
 import { GroupEditor } from './group-editor';
 import { OrderDialog } from './order-dialog';
-import { type Undoable, UndoToast } from './undo-toast';
+import { ShareButton } from './share-button';
+import { type Notice, Toast } from './toast';
 
 type HeaderProps = {
   groups: Group[];
   onReset: (doneIds: string[]) => void;
+  onNotice: (message: string) => void;
 };
 
-function Header({ groups, onReset }: HeaderProps) {
+function Header({ groups, onReset, onNotice }: HeaderProps) {
   const visible = groups.flatMap(visibleTasks);
   const count = visible.filter((task) => task.done).length;
   const doneIds = groups
@@ -41,12 +41,13 @@ function Header({ groups, onReset }: HeaderProps) {
           {count} sur {visible.length} faites
         </p>
       </div>
+      <ShareButton onNotice={onNotice} />
       <Button
         variant="primary"
         disabled={doneIds.length === 0}
         onClick={() => onReset(doneIds)}
       >
-        Tout remettre à faire
+        Tout décocher
       </Button>
     </header>
   );
@@ -60,16 +61,16 @@ function Editor({ checklist }: EditorProps) {
   const { groups } = checklist;
   const [selectedId, setSelectedId] = useState<string>();
   const [dialog, setDialog] = useState<'new-group' | 'order'>();
-  const [undoable, setUndoable] = useState<Undoable>();
+  const [notice, setNotice] = useState<Notice>();
   const selected = groups.find(({ id }) => id === selectedId) ?? groups.at(0);
 
   const changeWithUndo = (item: Change, message: string, undo: Change) => {
     change(item);
-    setUndoable({ message, undo });
+    setNotice({ message, undo });
   };
 
   const reset = (taskIds: string[]) => {
-    changeWithUndo({ type: 'reset' }, 'Tout est remis à faire', {
+    changeWithUndo({ type: 'reset' }, 'Tout est décoché', {
       type: 'setDone',
       taskIds,
       done: true,
@@ -78,7 +79,11 @@ function Editor({ checklist }: EditorProps) {
 
   return (
     <div className="mx-auto flex h-full max-w-xl flex-col">
-      <Header groups={groups} onReset={reset} />
+      <Header
+        groups={groups}
+        onReset={reset}
+        onNotice={(message) => setNotice({ message })}
+      />
       {selected !== undefined && (
         <GroupTabs
           groups={groups}
@@ -105,12 +110,6 @@ function Editor({ checklist }: EditorProps) {
             <Button onClick={() => setDialog('order')}>Changer l’ordre</Button>
           )}
         </div>
-        <Link
-          to="/"
-          className="inline-flex min-h-11 items-center self-center px-4 font-bold text-soft underline"
-        >
-          Voir la liste
-        </Link>
       </main>
       {dialog === 'new-group' && (
         <GroupDialog
@@ -126,8 +125,8 @@ function Editor({ checklist }: EditorProps) {
       {dialog === 'order' && (
         <OrderDialog groups={groups} onClose={() => setDialog(undefined)} />
       )}
-      {undoable !== undefined && (
-        <UndoToast undoable={undoable} onClose={() => setUndoable(undefined)} />
+      {notice !== undefined && (
+        <Toast notice={notice} onClose={() => setNotice(undefined)} />
       )}
     </div>
   );
@@ -138,12 +137,6 @@ export function EditPage() {
   const { checklist, failed, retry } = useChecklist();
   const unsent = useDisconnected();
   const disconnected = unsent || failed;
-
-  useEffect(() => {
-    rememberEditor().catch(() => {
-      // Offline: the next visit remembers it.
-    });
-  }, []);
 
   // An icon added to the home screen from here opens the editor.
   useEffect(() => {

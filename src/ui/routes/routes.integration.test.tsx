@@ -1,12 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
 import { SWRConfig } from 'swr';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type Checklist, type Task } from '@/shared/api';
 import { applyChanges } from '@/shared/checklist';
-import { fetchChecklist, rememberEditor, sendChanges } from '@/ui/api';
+import { fetchChecklist, sendChanges } from '@/ui/api';
 import { flush } from '@/ui/checklist/sync';
 
 import { EditPage } from './edit/edit-page';
@@ -16,7 +15,6 @@ vi.mock('@/ui/api', { spy: true });
 
 const mockFetchChecklist = vi.mocked(fetchChecklist);
 const mockSendChanges = vi.mocked(sendChanges);
-const mockRememberEditor = vi.mocked(rememberEditor);
 
 const task = (title: string, overrides: Partial<Task> = {}): Task => ({
   id: title,
@@ -58,7 +56,6 @@ beforeEach(async () => {
   Element.prototype.scrollIntoView = vi.fn();
   server = initial;
   mockFetchChecklist.mockImplementation(async () => server);
-  mockRememberEditor.mockResolvedValue(undefined);
   mockSendChanges.mockImplementation(async (changes) => {
     server = applyChanges(server, changes);
     return server;
@@ -69,16 +66,7 @@ beforeEach(async () => {
 });
 
 const show = (page: React.ReactNode) =>
-  render(
-    <SWRConfig value={{ dedupingInterval: 0 }}>
-      <MemoryRouter initialEntries={['/start']}>
-        <Routes>
-          <Route path="start" element={page} />
-          <Route index element={<TasksPage />} />
-        </Routes>
-      </MemoryRouter>
-    </SWRConfig>,
-  );
+  render(<SWRConfig value={{ dedupingInterval: 0 }}>{page}</SWRConfig>);
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 describe('TasksPage', () => {
@@ -127,25 +115,56 @@ describe('TasksPage', () => {
 });
 
 describe('EditPage', () => {
-  it('remembers the phone', async () => {
-    show(<EditPage />);
-    await screen.findByRole('heading', { name: 'Ménage 41' });
-    expect(mockRememberEditor).toHaveBeenCalledExactlyOnceWith();
-  });
+  describe('share button', () => {
+    const mockShare = vi.fn<(data: ShareData) => Promise<void>>();
+    const url = new URL('/', window.location.href).href;
 
-  it('works when the phone cannot be remembered', async () => {
-    mockRememberEditor.mockRejectedValue(new TypeError('Failed to fetch'));
-    show(<EditPage />);
-    expect(await screen.findByText('1 sur 3 faites')).toBeVisible();
-  });
+    beforeEach(() => {
+      Object.defineProperty(navigator, 'share', {
+        value: mockShare,
+        configurable: true,
+      });
+    });
 
-  it('links to the checklist', async () => {
-    const user = userEvent.setup();
-    show(<EditPage />);
-    await user.click(
-      await screen.findByRole('link', { name: 'Voir la liste' }),
-    );
-    expect(screen.getByRole('heading')).toHaveTextContent('Cuisine');
+    afterEach(() => {
+      Reflect.deleteProperty(navigator, 'share');
+    });
+
+    const share = async () => {
+      const user = userEvent.setup();
+      show(<EditPage />);
+      await user.click(
+        await screen.findByRole('button', { name: 'Partager la liste' }),
+      );
+    };
+
+    it('shares only the address of the checklist', async () => {
+      mockShare.mockResolvedValue(undefined);
+      await share();
+      expect(mockShare).toHaveBeenCalledExactlyOnceWith({ url });
+    });
+
+    it('says nothing when the menu is closed without sharing', async () => {
+      mockShare.mockRejectedValue(new DOMException('', 'AbortError'));
+      await share();
+      expect(mockShare).toHaveBeenCalledOnce();
+      expect(screen.queryByText(/Partage impossible/)).toBeNull();
+    });
+
+    it('shows the address when sharing fails', async () => {
+      mockShare.mockRejectedValue(new DOMException('', 'NotAllowedError'));
+      await share();
+      expect(await screen.findByText(/Partage impossible/)).toHaveTextContent(
+        url,
+      );
+    });
+
+    it('copies the address without a share menu', async () => {
+      Reflect.deleteProperty(navigator, 'share');
+      await share();
+      expect(await screen.findByText('Lien de la liste copié')).toBeVisible();
+      expect(await navigator.clipboard.readText()).toBe(url);
+    });
   });
 
   it('marks a single task done', async () => {
@@ -162,7 +181,7 @@ describe('EditPage', () => {
     const user = userEvent.setup();
     show(<EditPage />);
     await user.click(
-      await screen.findByRole('button', { name: 'Tout remettre à faire' }),
+      await screen.findByRole('button', { name: 'Tout décocher' }),
     );
     expect(screen.getByText('0 sur 3 faites')).toBeVisible();
     await user.click(button('Annuler'));
