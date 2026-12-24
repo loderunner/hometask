@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { type Change, type Checklist, type Group } from '@/shared/api';
 import {
@@ -137,13 +137,6 @@ export function EditPage() {
   const { checklist, failed, retry } = useChecklist();
   const unsent = useDisconnected();
   const disconnected = unsent || failed;
-
-  // An icon added to the home screen from here opens the editor.
-  useEffect(() => {
-    const link = document.querySelector('link[rel=manifest]');
-    link?.setAttribute('href', '/manifest-edit.json');
-    return () => link?.setAttribute('href', '/manifest.json');
-  }, []);
 
   if (checklist === undefined) {
     return <LoadStatus failed={failed} onRetry={retry} />;

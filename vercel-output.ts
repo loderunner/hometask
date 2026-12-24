@@ -36,6 +36,7 @@ await write('config.json', {
       status: 404,
       headers: { 'Cache-Control': 'no-store' },
     },
+    { src: '/edit/?', dest: '/edit.html' },
     { src: '/.*', dest: '/index.html' },
   ],
 });

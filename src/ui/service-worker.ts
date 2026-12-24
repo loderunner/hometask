@@ -28,9 +28,12 @@ const activate = async () => {
   await self.clients.claim();
 };
 
+// Both pages run the same app, but `/edit` has its own manifest.
+const page = (url: string) =>
+  /^\/edit\/?$/.test(new URL(url).pathname) ? '/edit' : '/';
+
 const respond = async (request: Request) => {
-  // Every page is the same file; the router reads the URL.
-  const key = request.mode === 'navigate' ? '/' : request;
+  const key = request.mode === 'navigate' ? page(request.url) : request;
   return (await caches.match(key)) ?? fetch(request);
 };
 

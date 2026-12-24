@@ -22,8 +22,9 @@ const precache: Plugin = {
     const files = Object.keys(bundle).filter(
       (file) => file.startsWith('assets/') && !OPTIONAL_FILES.test(file),
     );
-    const urls = ['/', ...files.map((file) => `/${file}`)];
-    // File names contain a content hash, except the page itself.
+    const urls = ['/', '/edit', ...files.map((file) => `/${file}`)];
+    // File names contain a content hash, except the pages, which only differ by their
+    // manifest.
     const outputs = new Map(Object.entries(bundle));
     const page = outputs.get('index.html');
     const version = createHash('sha256')
@@ -41,6 +42,27 @@ const precache: Plugin = {
   },
 };
 
+/**
+ * Writes `edit.html`: the same page with the editor's manifest. A script can't
+ * swap manifests, because iPhones use the one in the HTML for home screen icons.
+ */
+const editorPage: Plugin = {
+  name: 'editor-page',
+  enforce: 'post',
+  generateBundle(_options, bundle) {
+    const page = new Map(Object.entries(bundle)).get('index.html');
+    if (page?.type !== 'asset') {
+      throw new Error('Missing index.html');
+    }
+    const html = String(page.source);
+    const source = html.replace('/manifest.json', '/manifest-edit.json');
+    if (source === html) {
+      throw new Error('Missing manifest link');
+    }
+    this.emitFile({ type: 'asset', fileName: 'edit.html', source });
+  },
+};
+
 /** Fills in the site's address, which Vercel gives to the build. */
 const siteOrigin: Plugin = {
   name: 'site-origin',
@@ -53,7 +75,7 @@ const siteOrigin: Plugin = {
 
 export default defineConfig({
   root: path('./src/ui'),
-  plugins: [react(), tailwindcss(), siteOrigin, precache],
+  plugins: [react(), tailwindcss(), siteOrigin, editorPage, precache],
   resolve: { alias: { '@': path('./src') } },
   build: {
     outDir: path('./.vercel/output/static'),

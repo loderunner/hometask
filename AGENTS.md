@@ -77,10 +77,11 @@ last checklist it received, to show pending changes at once.
 - The function is bundled with its dependencies, so Vercel compiles nothing and
   deploys exactly what `pnpm build` wrote.
 - `/` and `/edit` each have a web app manifest in `src/ui/public/`, so a home
-  screen icon opens the page it was added from. The scope of the second is
-  `/edit`, or an installed editor would catch links to `/` on Android. The PNG
-  icons are renders of `icons/icon.svg`; the maskable and Apple ones have square
-  corners.
+  screen icon opens the page it was added from. The build writes `edit.html`, a
+  copy of `index.html` with the second manifest: iPhones ignore a manifest
+  swapped by a script. The scope of the second is `/edit`, or an installed
+  editor would catch links to `/` on Android. The PNG icons are renders of
+  `icons/icon.svg`; the maskable and Apple ones have square corners.
 
 ```
 src/
