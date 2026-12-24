@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+
+  --animate-pop: pop 0.35s;
+  --animate-fly: fly 1s ease-out forwards;
+
+  @keyframes pop {
+    40% {
+      transform: scale(1.35);
+    }
+  }
+
+  @keyframes fly {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--fly-x), var(--fly-y));
+    }
+  }
+}
+
+/* `inline`: utilities read the variables where they are used, so the tint
+   follows the closest `data-color`. */
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --color-notice: var(--notice);
+  --color-tint: var(--tint);
+  --color-tint-strong: var(--tint-strong);
+  --color-accent: var(--accent);
+}
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#fffaf5, #211c19);
+  --card: light-dark(#ffffff, #2d2723);
+  --ink: light-dark(#38291f, #f5ebe2);
+  --soft: light-dark(#75604f, #b9a797);
+  --line: light-dark(#eadfd5, #443a33);
+  --danger: light-dark(#a82c1c, #ff9d8d);
+  --notice: light-dark(#f3e3b5, #4d4120);
+}
+
+[data-color] {
+  --tint: light-dark(oklch(0.93 0.055 var(--hue)), oklch(0.34 0.05 var(--hue)));
+  --tint-strong: light-dark(
+    oklch(0.87 0.085 var(--hue)),
+    oklch(0.42 0.07 var(--hue))
+  );
+  --accent: light-dark(
+    oklch(0.47 0.11 var(--hue)),
+    oklch(0.84 0.09 var(--hue))
+  );
+}
+
+[data-color='orange'] {
+  --hue: 65;
+}
+[data-color='yellow'] {
+  --hue: 95;
+}
+[data-color='green'] {
+  --hue: 145;
+}
+[data-color='teal'] {
+  --hue: 185;
+}
+[data-color='blue'] {
+  --hue: 215;
+}
+[data-color='indigo'] {
+  --hue: 265;
+}
+[data-color='purple'] {
+  --hue: 305;
+}
+[data-color='pink'] {
+  --hue: 15;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Own stacking context, so app content can never paint above Base UI layers
+     portaled to <body>. */
+  #root {
+    isolation: isolate;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid light-dark(#2f6fb5, #8cc0f5);
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "lib": ["ES2023", "WebWorker"],
+    "types": [],
+    "tsBuildInfoFile": "./node_modules/.cache/tsc/worker.tsbuildinfo"
+  },
+  "include": ["src/ui/service-worker.ts"]
+}
