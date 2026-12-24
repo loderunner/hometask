@@ -129,7 +129,7 @@ describe('TasksPage', () => {
 describe('EditPage', () => {
   it('remembers the phone', async () => {
     show(<EditPage />);
-    await screen.findByRole('heading', { name: 'Ménage' });
+    await screen.findByRole('heading', { name: 'Ménage 41' });
     expect(mockRememberEditor).toHaveBeenCalledExactlyOnceWith();
   });
 

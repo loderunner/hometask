@@ -1,4 +1,4 @@
-# Ménage
+# Ménage 41
 
 A household cleaning checklist for exactly two people. One writes it at `/edit`,
 the other ticks it off at `/` from a phone while cleaning. The interface is in
@@ -80,6 +80,9 @@ last checklist it received, to show pending changes at once.
   emoji list is left out: only `/edit` uses it, and it is large.
 - The function is bundled with its dependencies, so Vercel compiles nothing and
   deploys exactly what `pnpm build` wrote.
+- `/` and `/edit` each have a web app manifest in `src/ui/public/`, so a home
+  screen icon opens the page it was added from. The PNG icons are renders of
+  `icons/icon.svg`; the maskable and Apple ones have square corners.
 
 ```
 src/

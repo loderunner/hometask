@@ -34,7 +34,9 @@ function Header({ groups, onReset }: HeaderProps) {
   return (
     <header className="flex items-center gap-2 px-4 pt-4 pb-1">
       <div className="min-w-0 flex-1">
-        <h1 className="text-[26px] leading-tight font-extrabold">Ménage</h1>
+        <h1 className="text-[22px] leading-tight font-extrabold whitespace-nowrap">
+          Ménage 41
+        </h1>
         <p className="text-[15px] text-soft">
           {count} sur {visible.length} faites
         </p>
@@ -138,14 +140,16 @@ export function EditPage() {
   const disconnected = unsent || failed;
 
   useEffect(() => {
-    const { title } = document;
-    document.title = 'Ménage : modifier';
     rememberEditor().catch(() => {
       // Offline: the next visit remembers it.
     });
-    return () => {
-      document.title = title;
-    };
+  }, []);
+
+  // An icon added to the home screen from here opens the editor.
+  useEffect(() => {
+    const link = document.querySelector('link[rel=manifest]');
+    link?.setAttribute('href', '/manifest-edit.json');
+    return () => link?.setAttribute('href', '/manifest.json');
   }, []);
 
   if (checklist === undefined) {

@@ -1,4 +1,4 @@
-# Ménage
+# Ménage 41
 
 A household cleaning checklist for two people:
 
@@ -10,6 +10,9 @@ A household cleaning checklist for two people:
 
 After opening `/edit` once, a phone goes straight there from the plain address.
 To undo that, clear the site's data in its browser.
+
+The site can be added to a phone's home screen. An icon added from `/edit` opens
+the editor; one added from `/` opens the list.
 
 There are no accounts: **anyone with the address can read and change the list.**
 Search engines are asked not to index it. Don't put alarm codes or the location
