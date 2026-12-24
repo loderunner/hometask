@@ -13,6 +13,7 @@ export {
   type Task,
   taskSchema,
 } from './checklist';
+export { EDITOR_COOKIE } from './editor';
 export {
   type FieldError,
   fieldErrorSchema,

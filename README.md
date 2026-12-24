@@ -8,6 +8,9 @@ A household cleaning checklist for two people:
 - `/` is where the other ticks it off on a phone, one group at a time. It keeps
   working offline and sends the ticks when the connection is back.
 
+After opening `/edit` once, a phone goes straight there from the plain address.
+To undo that, clear the site's data in its browser.
+
 There are no accounts: **anyone with the address can read and change the list.**
 Search engines are asked not to index it. Don't put alarm codes or the location
 of keys in a task.

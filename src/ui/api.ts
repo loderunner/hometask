@@ -46,3 +46,11 @@ export async function sendChanges(changes: Change[]): Promise<Checklist> {
     ),
   );
 }
+
+/**
+ * `POST /api/v1/editor`. Marks this phone as the editor's, so `/` opens `/edit`
+ * from now on.
+ */
+export async function rememberEditor(): Promise<void> {
+  await client.editor.$post();
+}

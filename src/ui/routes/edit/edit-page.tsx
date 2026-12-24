@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 
 import { type Change, type Checklist, type Group } from '@/shared/api';
+import { rememberEditor } from '@/ui/api';
 import {
   change,
   useChecklist,
@@ -101,6 +103,12 @@ function Editor({ checklist }: EditorProps) {
             <Button onClick={() => setDialog('order')}>Changer l’ordre</Button>
           )}
         </div>
+        <Link
+          to="/"
+          className="inline-flex min-h-11 items-center self-center px-4 font-bold text-soft underline"
+        >
+          Voir la liste
+        </Link>
       </main>
       {dialog === 'new-group' && (
         <GroupDialog
@@ -130,7 +138,14 @@ export function EditPage() {
   const disconnected = unsent || failed;
 
   useEffect(() => {
+    const { title } = document;
     document.title = 'Ménage : modifier';
+    rememberEditor().catch(() => {
+      // Offline: the next visit remembers it.
+    });
+    return () => {
+      document.title = title;
+    };
   }, []);
 
   if (checklist === undefined) {

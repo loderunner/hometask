@@ -1,11 +1,12 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { SWRConfig } from 'swr';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type Checklist, type Task } from '@/shared/api';
 import { applyChanges } from '@/shared/checklist';
-import { fetchChecklist, sendChanges } from '@/ui/api';
+import { fetchChecklist, rememberEditor, sendChanges } from '@/ui/api';
 import { flush } from '@/ui/checklist/sync';
 
 import { EditPage } from './edit/edit-page';
@@ -15,6 +16,7 @@ vi.mock('@/ui/api', { spy: true });
 
 const mockFetchChecklist = vi.mocked(fetchChecklist);
 const mockSendChanges = vi.mocked(sendChanges);
+const mockRememberEditor = vi.mocked(rememberEditor);
 
 const task = (title: string, overrides: Partial<Task> = {}): Task => ({
   id: title,
@@ -56,6 +58,7 @@ beforeEach(async () => {
   Element.prototype.scrollIntoView = vi.fn();
   server = initial;
   mockFetchChecklist.mockImplementation(async () => server);
+  mockRememberEditor.mockResolvedValue(undefined);
   mockSendChanges.mockImplementation(async (changes) => {
     server = applyChanges(server, changes);
     return server;
@@ -66,7 +69,16 @@ beforeEach(async () => {
 });
 
 const show = (page: React.ReactNode) =>
-  render(<SWRConfig value={{ dedupingInterval: 0 }}>{page}</SWRConfig>);
+  render(
+    <SWRConfig value={{ dedupingInterval: 0 }}>
+      <MemoryRouter initialEntries={['/start']}>
+        <Routes>
+          <Route path="start" element={page} />
+          <Route index element={<TasksPage />} />
+        </Routes>
+      </MemoryRouter>
+    </SWRConfig>,
+  );
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 describe('TasksPage', () => {
@@ -115,6 +127,27 @@ describe('TasksPage', () => {
 });
 
 describe('EditPage', () => {
+  it('remembers the phone', async () => {
+    show(<EditPage />);
+    await screen.findByRole('heading', { name: 'Ménage' });
+    expect(mockRememberEditor).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it('works when the phone cannot be remembered', async () => {
+    mockRememberEditor.mockRejectedValue(new TypeError('Failed to fetch'));
+    show(<EditPage />);
+    expect(await screen.findByText('1 sur 3 faites')).toBeVisible();
+  });
+
+  it('links to the checklist', async () => {
+    const user = userEvent.setup();
+    show(<EditPage />);
+    await user.click(
+      await screen.findByRole('link', { name: 'Voir la liste' }),
+    );
+    expect(screen.getByRole('heading')).toHaveTextContent('Cuisine');
+  });
+
   it('marks a single task done', async () => {
     const user = userEvent.setup();
     show(<EditPage />);
