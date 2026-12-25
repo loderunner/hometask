@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { type ChecklistService } from '@/server/checklist';
 
 import { createChecklistRoutes } from './checklist';
+import { createDocsRoutes } from './docs';
 import { createErrorHandler, notFoundHandler } from './problems';
 
 /** What the API needs. */
@@ -22,7 +23,8 @@ export type ApiDeps = {
 export function createApiV1({ checklist, onUnexpectedError }: ApiDeps) {
   const app = new Hono()
     .basePath('/api/v1')
-    .route('/checklist', createChecklistRoutes(checklist));
+    .route('/checklist', createChecklistRoutes(checklist))
+    .route('/docs', createDocsRoutes());
   app.onError(createErrorHandler(onUnexpectedError));
   app.notFound(notFoundHandler);
   return app;

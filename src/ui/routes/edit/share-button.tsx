@@ -1,44 +1,47 @@
-import { ExportIcon } from '@phosphor-icons/react';
-
-import { Button } from '@/ui/components/button';
+import { Button, type ButtonProps } from '@/ui/components/button';
 
 const canceled = (error: unknown) =>
   error instanceof DOMException && error.name === 'AbortError';
 
 /** Props of `ShareButton`. */
-export type ShareButtonProps = {
-  /** Called with what happened, when the phone's share menu didn't show it. */
+export type ShareButtonProps = Omit<ButtonProps, 'onClick'> & {
+  /** What to share: an address or a text. */
+  shared: { url: string } | { text: string };
+  /** Shown when it was copied, in browsers without a share menu. */
+  copiedMessage: string;
+  /** Shown when it could be neither shared nor copied. */
+  failedMessage: string;
+  /** Called with the message to show, if any. */
   onNotice: (message: string) => void;
 };
 
 /**
- * Shares the address of the checklist with the phone's share menu. Browsers
- * without one copy it instead.
+ * Shares something with the phone's share menu. Browsers without one copy it
+ * instead.
  */
-export function ShareButton({ onNotice }: ShareButtonProps) {
+export function ShareButton({
+  shared,
+  copiedMessage,
+  failedMessage,
+  onNotice,
+  ...props
+}: ShareButtonProps) {
   const share = async () => {
-    const url = new URL('/', window.location.href).href;
     try {
       if ('share' in navigator) {
-        await navigator.share({ url });
+        await navigator.share(shared);
       } else {
-        await window.navigator.clipboard.writeText(url);
-        onNotice('Lien de la liste copié');
+        await window.navigator.clipboard.writeText(
+          'url' in shared ? shared.url : shared.text,
+        );
+        onNotice(copiedMessage);
       }
     } catch (error) {
       if (!canceled(error)) {
-        onNotice(`Partage impossible. L’adresse : ${url}`);
+        onNotice(failedMessage);
       }
     }
   };
 
-  return (
-    <Button
-      aria-label="Partager la liste"
-      onClick={() => void share()}
-      className="w-11 shrink-0 px-0"
-    >
-      <ExportIcon weight="bold" className="size-5.5" />
-    </Button>
-  );
+  return <Button {...props} onClick={() => void share()} />;
 }

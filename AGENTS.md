@@ -5,6 +5,8 @@ the other ticks it off at `/` from a phone while cleaning. The interface is in
 French; code, comments and docs are in English. The conventions come from
 [mcp-decoy](https://github.com/TryColibri/mcp-decoy).
 
+The writer can also have an AI assistant edit the list through the public API.
+
 ## Product decisions
 
 These are settled. Don't change them without asking.
@@ -20,6 +22,8 @@ These are settled. Don't change them without asking.
 - `/` is always the list and `/edit` always the editor, on every phone. The
   editor finds `/edit` through the home screen icon, and shares `/` with a
   button. `/` never links to `/edit` or mentions it.
+- The API is public, with no key. `GET` never changes anything: link previews
+  open addresses by themselves.
 - Destructive actions happen at once and offer an undo, with no confirmation.
 - The list refreshes when the page opens, is shown again or reconnects. No
   polling: Vercel Blob bills every operation.
@@ -66,6 +70,9 @@ last checklist it received, to show pending changes at once.
   true", never "toggle"; and clients generate IDs. `apply-change.test.ts` checks
   every type.
 - A change whose target is gone does nothing.
+- `GET /docs` is the API's guide for AI assistants (`src/server/api/docs.ts`).
+  `/edit` shares a short prompt that points to it. Keep details in the guide:
+  assistants keep the prompt they were sent.
 - `src/ui/checklist/sync.ts` keeps pending changes in `localStorage`, sends them
   in batches and retries. Only a 400 or 422 drops them.
 - `blob-store.ts` writes with the ETag it read (`ifMatch`) and reapplies the

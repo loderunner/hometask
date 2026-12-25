@@ -1,3 +1,4 @@
+import { ExportIcon, SparkleIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 import { type Change, type Checklist, type Group } from '@/shared/api';
@@ -11,6 +12,7 @@ import { Button } from '@/ui/components/button';
 import { GroupTabs } from '@/ui/components/group-tabs';
 import { LoadStatus } from '@/ui/components/load-status';
 
+import { assistantPrompt } from './assistant-prompt';
 import { GroupDialog } from './group-dialog';
 import { GroupEditor } from './group-editor';
 import { OrderDialog } from './order-dialog';
@@ -24,6 +26,7 @@ type HeaderProps = {
 };
 
 function Header({ groups, onReset, onNotice }: HeaderProps) {
+  const url = new URL('/', window.location.href).href;
   const visible = groups.flatMap(visibleTasks);
   const count = visible.filter((task) => task.done).length;
   const doneIds = groups
@@ -41,7 +44,16 @@ function Header({ groups, onReset, onNotice }: HeaderProps) {
           {count} sur {visible.length} faites
         </p>
       </div>
-      <ShareButton onNotice={onNotice} />
+      <ShareButton
+        aria-label="Partager la liste"
+        shared={{ url }}
+        copiedMessage="Lien de la liste copié"
+        failedMessage={`Partage impossible. L’adresse : ${url}`}
+        onNotice={onNotice}
+        className="w-11 shrink-0 px-0"
+      >
+        <ExportIcon weight="bold" className="size-5.5" />
+      </ShareButton>
       <Button
         variant="primary"
         disabled={doneIds.length === 0}
@@ -110,6 +122,16 @@ function Editor({ checklist }: EditorProps) {
             <Button onClick={() => setDialog('order')}>Changer l’ordre</Button>
           )}
         </div>
+        <ShareButton
+          shared={{ text: assistantPrompt(window.location.origin) }}
+          copiedMessage="Message pour l’assistant copié"
+          failedMessage="Partage impossible. Réessayez."
+          onNotice={(message) => setNotice({ message })}
+          className="mt-4 self-center"
+        >
+          <SparkleIcon weight="bold" className="size-5" aria-hidden="true" />
+          Configurer mon assistant IA
+        </ShareButton>
       </main>
       {dialog === 'new-group' && (
         <GroupDialog

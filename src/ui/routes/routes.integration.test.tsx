@@ -130,18 +130,24 @@ describe('EditPage', () => {
       Reflect.deleteProperty(navigator, 'share');
     });
 
-    const share = async () => {
+    const share = async (name = 'Partager la liste') => {
       const user = userEvent.setup();
       show(<EditPage />);
-      await user.click(
-        await screen.findByRole('button', { name: 'Partager la liste' }),
-      );
+      await user.click(await screen.findByRole('button', { name }));
     };
 
     it('shares only the address of the checklist', async () => {
       mockShare.mockResolvedValue(undefined);
       await share();
       expect(mockShare).toHaveBeenCalledExactlyOnceWith({ url });
+    });
+
+    it('shares a message for an AI assistant, with the address of the guide', async () => {
+      mockShare.mockResolvedValue(undefined);
+      await share('Configurer mon assistant IA');
+      expect(mockShare).toHaveBeenCalledExactlyOnceWith({
+        text: expect.stringContaining(`${url}api/v1/docs`),
+      });
     });
 
     it('says nothing when the menu is closed without sharing', async () => {

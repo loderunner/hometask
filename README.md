@@ -10,6 +10,12 @@ A household cleaning checklist for two people:
 
 The share button in `/edit` sends the address of the list.
 
+**Configurer mon assistant IA**, at the bottom of `/edit`, shares a message to
+send to an AI assistant. The message points to `/api/v1/docs`, a plain text
+guide to the API, so the assistant can then read and edit the list. The
+assistant must be able to send HTTP `POST` requests; one that only opens web
+pages can read the list but not edit it.
+
 The site can be added to a phone's home screen. An icon added from `/edit` opens
 the editor; one added from `/` opens the list.
 
