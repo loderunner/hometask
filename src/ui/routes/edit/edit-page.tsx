@@ -1,4 +1,4 @@
-import { ExportIcon, SparkleIcon } from '@phosphor-icons/react';
+import { ExportIcon, RobotIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 import { type Change, type Checklist, type Group } from '@/shared/api';
@@ -129,7 +129,7 @@ function Editor({ checklist }: EditorProps) {
           onNotice={(message) => setNotice({ message })}
           className="mt-4 self-center"
         >
-          <SparkleIcon weight="bold" className="size-5" aria-hidden="true" />
+          <RobotIcon weight="bold" className="size-5" aria-hidden="true" />
           Configurer mon assistant IA
         </ShareButton>
       </main>
