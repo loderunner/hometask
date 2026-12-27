@@ -103,6 +103,16 @@ function Editor({ checklist }: EditorProps) {
           onSelect={setSelectedId}
         />
       )}
+      <div className="flex shrink-0 gap-2 px-3.5 pt-1 pb-2.5">
+        <Button className="flex-1" onClick={() => setDialog('new-group')}>
+          Nouveau groupe
+        </Button>
+        {groups.length > 1 && (
+          <Button className="flex-1" onClick={() => setDialog('order')}>
+            Changer l’ordre
+          </Button>
+        )}
+      </div>
       <main className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-3.5 pt-1 pb-24">
         {selected === undefined ? (
           <p className="px-4 py-10 text-center text-lg font-bold">
@@ -116,12 +126,6 @@ function Editor({ checklist }: EditorProps) {
             onChangeWithUndo={changeWithUndo}
           />
         )}
-        <div className="flex flex-wrap justify-between gap-2">
-          <Button onClick={() => setDialog('new-group')}>Nouveau groupe</Button>
-          {groups.length > 1 && (
-            <Button onClick={() => setDialog('order')}>Changer l’ordre</Button>
-          )}
-        </div>
         <ShareButton
           shared={{ text: assistantPrompt(window.location.origin) }}
           copiedMessage="Message pour l’assistant copié"
