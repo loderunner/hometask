@@ -115,7 +115,13 @@ describe('TasksPage', () => {
 });
 
 describe('EditPage', () => {
-  describe('share button', () => {
+  const choose = async (name: string) => {
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Menu' }));
+    await user.click(await screen.findByRole('menuitem', { name }));
+  };
+
+  describe('sharing', () => {
     const mockShare = vi.fn<(data: ShareData) => Promise<void>>();
     const url = new URL('/', window.location.href).href;
 
@@ -131,9 +137,8 @@ describe('EditPage', () => {
     });
 
     const share = async (name = 'Partager la liste') => {
-      const user = userEvent.setup();
       show(<EditPage />);
-      await user.click(await screen.findByRole('button', { name }));
+      await choose(name);
     };
 
     it('shares only the address of the checklist', async () => {
@@ -186,9 +191,7 @@ describe('EditPage', () => {
   it('resets every task, and undoes it', async () => {
     const user = userEvent.setup();
     show(<EditPage />);
-    await user.click(
-      await screen.findByRole('button', { name: 'Tout décocher' }),
-    );
+    await choose('Tout décocher');
     expect(screen.getByText('0 sur 3 faites')).toBeVisible();
     await user.click(button('Annuler'));
     expect(screen.getByText('1 sur 3 faites')).toBeVisible();
@@ -228,10 +231,8 @@ describe('EditPage', () => {
   it('creates a group with any emoji', async () => {
     const user = userEvent.setup();
     show(<EditPage />);
-    await user.click(
-      await screen.findByRole('button', { name: 'Nouveau groupe' }),
-    );
-    await user.type(screen.getByLabelText('Nom'), 'Chat');
+    await choose('Nouveau groupe');
+    await user.type(await screen.findByLabelText('Nom'), 'Chat');
     await user.click(button(/Changer l’emoji/));
     await user.type(await screen.findByLabelText('Chercher un emoji'), '🐈‍⬛');
     await user.click(await screen.findByRole('button', { name: '🐈‍⬛' }));

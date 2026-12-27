@@ -20,8 +20,10 @@ These are settled. Don't change them without asking.
 - A tick made offline wins over a reset that happened before it synced.
 - Hidden tasks stay hidden after a reset.
 - `/` is always the list and `/edit` always the editor, on every phone. The
-  editor finds `/edit` through the home screen icon, and shares `/` with a
-  button. `/` never links to `/edit` or mentions it.
+  editor finds `/edit` through the home screen icon, and shares `/` from its
+  menu. `/` never links to `/edit` or mentions it.
+- In `/edit`, everything that isn't about one task or one group is in the
+  header's menu. It must never need scrolling to reach.
 - The API is public, with no key. `GET` never changes anything: link previews
   open addresses by themselves.
 - Destructive actions happen at once and offer an undo, with no confirmation.
@@ -79,8 +81,10 @@ last checklist it received, to show pending changes at once.
   changes if someone else wrote first. It reads with `useCache: false`, since
   the CDN can serve an old version for a minute.
 - The service worker (`src/ui/service-worker.ts`) downloads the built files on
-  the first visit; a plugin in `vite.config.ts` writes their list into it. The
-  emoji list is left out: only `/edit` uses it, and it is large.
+  the first visit, and then serves them first: a new version only shows on the
+  second opening, or with "Recharger l’application" in `/edit`. A plugin in
+  `vite.config.ts` writes their list into it. The emoji list is left out: only
+  `/edit` uses it, and it is large.
 - The function is bundled with its dependencies, so Vercel compiles nothing and
   deploys exactly what `pnpm build` wrote.
 - `/` and `/edit` each have a web app manifest in `src/ui/public/`, so a home

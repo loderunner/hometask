@@ -8,13 +8,14 @@ A household cleaning checklist for two people:
 - `/` is where the other ticks it off on a phone, one group at a time. It keeps
   working offline and sends the ticks when the connection is back.
 
-The share button in `/edit` sends the address of the list.
+In the menu of `/edit`, **Partager la liste** sends the address of the list and
+**Recharger l’application** installs the latest version at once.
 
-**Configurer mon assistant IA**, at the bottom of `/edit`, shares a message to
-send to an AI assistant. The message points to `/api/v1/docs`, a plain text
-guide to the API, so the assistant can then read and edit the list. The
-assistant must be able to send HTTP `POST` requests; one that only opens web
-pages can read the list but not edit it.
+**Configurer mon assistant IA**, in the same menu, shares a message to send to
+an AI assistant. The message points to `/api/v1/docs`, a plain text guide to the
+API, so the assistant can then read and edit the list. The assistant must be
+able to send HTTP `POST` requests; one that only opens web pages can read the
+list but not edit it.
 
 The site can be added to a phone's home screen. An icon added from `/edit` opens
 the editor; one added from `/` opens the list.
